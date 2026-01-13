@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Management System - C++ Backend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 0 5px;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            min-width: 200px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-park {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-park:hover:not(:disabled) {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        
+        .btn-exit {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-exit:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .stack-container {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 10px;
+            min-height: 300px;
+            align-items: center;
+        }
+        
+        .parking-spot {
+            width: 100%;
+            max-width: 300px;
+            height: 60px;
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #999;
+            background: white;
+            transition: all 0.3s;
+        }
+        
+        .parking-spot.occupied {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: 3px solid #667eea;
+            font-weight: bold;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .queue-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 300px;
+        }
+        
+        .queue-item {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border-radius: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .queue-empty {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+        
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .info-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .info-card .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .receipt {
+            background: #fff;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .receipt.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .receipt h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .receipt-total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 10px;
+        }
+        
+        .label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .connection-status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .connection-status.connected {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .connection-status.disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Parking Management System</h1>
+        <p class="subtitle">
+            <span class="tech-badge">C++ Backend</span>
+            <span class="tech-badge">Stack DSA</span>
+            <span class="tech-badge">HTML/CSS UI</span>
+        </p>
+        
+        <div class="connection-status" id="connectionStatus">
+            🔄 Connecting to C++ server...
+        </div>
+        
+        <div class="controls">
+            <input type="text" id="licensePlate" placeholder="Enter License Plate (e.g., ABC-123)" />
+            <button class="btn-park" onclick="parkCar()" id="btnPark">🅿️ Park Car</button>
+            <button class="btn-exit" onclick="exitCar()" id="btnExit">🚪 Exit Car</button>
+        </div>
+        
+        <div class="main-content">
+            <div class="section">
+                <h2>📍 Parking Lot (Stack - LIFO)</h2>
+                <div class="label">Bottom → Top (Last In, First Out) | C++ Stack Implementation</div>
+                <div class="stack-container" id="parkingStack">
+                    <div class="parking-spot">Spot 6 (Top)</div>
+                    <div class="parking-spot">Spot 5</div>
+                    <div class="parking-spot">Spot 4</div>
+                    <div class="parking-spot">Spot 3</div>
+                    <div class="parking-spot">Spot 2</div>
+                    <div class="parking-spot">Spot 1 (Bottom)</div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>⏳ Waiting Queue (FIFO)</h2>
+                <div class="label">Front → Back (First In, First Out) | C++ Queue Implementation</div>
+                <div class="queue-container" id="waitingQueue">
+                    <div class="queue-empty">No cars waiting</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="info-card">
+                <h3>Occupied Spots</h3>
+                <div class="value" id="occupiedSpots">0/6</div>
+            </div>
+            <div class="info-card">
+                <h3>Waiting Cars</h3>
+                <div class="value" id="waitingCount">0</div>
+            </div>
+            <div class="info-card">
+                <h3>Total Revenue</h3>
+                <div class="value" id="totalRevenue">$0.00</div>
+            </div>
+        </div>
+        
+        <div class="receipt" id="receipt">
+            <h3>🧾 Parking Receipt</h3>
+            <div class="receipt-line">
+                <span>License Plate:</span>
+                <span id="receiptPlate"></span>
+            </div>
+            <div class="receipt-line">
+                <span>Hours Parked:</span>
+                <span id="receiptHours"></span>
+            </div>
+            <div class="receipt-line">
+                <span>Rate per Hour:</span>
+                <span>$2.00</span>
+            </div>
+            <div class="receipt-line receipt-total">
+                <span>Total Amount:</span>
+                <span id="receiptTotal"></span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8080';
+        let isConnected = false;
+        
+        // Check server connection
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${API_URL}/status`);
+                const data = await response.json();
+                isConnected = true;
+                updateConnectionStatus(true);
+                updateDisplay(data);
+                return true;
+            } catch (error) {
+                isConnected = false;
+                updateConnectionStatus(false);
+                return false;
+            }
+        }
+        
+        // Update connection status display
+        function updateConnectionStatus(connected) {
+            const statusDiv = document.getElementById('connectionStatus');
+            const btnPark = document.getElementById('btnPark');
+            const btnExit = document.getElementById('btnExit');
+            
+            if (connected) {
+                statusDiv.textContent = '✅ Connected to C++ Server (localhost:8080)';
+                statusDiv.className = 'connection-status connected';
+                btnPark.disabled = false;
+                btnExit.disabled = false;
+            } else {
+                statusDiv.textContent = '❌ C++ Server not running. Please start parking_system.exe first!';
+                statusDiv.className = 'connection-status disconnected';
+                btnPark.disabled = true;
+                btnExit.disabled = true;
+            }
+        }
+        
+        // Update display from C++ backend data
+        function updateDisplay(data) {
+            // Update parking stack visual
+            const spots = document.querySelectorAll('.parking-spot');
+            spots.forEach((spot, index) => {
+                if (data.parkedCars[index]) {
+                    spot.textContent = data.parkedCars[index];
+                    spot.classList.add('occupied');
+                } else {
+                    spot.textContent = `Spot ${index + 1}${index === 0 ? ' (Bottom)' : index === 5 ? ' (Top)' : ''}`;
+                    spot.classList.remove('occupied');
+                }
+            });
+            
+            // Update waiting queue visual
+            const queueContainer = document.getElementById('waitingQueue');
+            if (data.waitingCars.length === 0) {
+                queueContainer.innerHTML = '<div class="queue-empty">No cars waiting</div>';
+            } else {
+                queueContainer.innerHTML = data.waitingCars.map((car, index) => 
+                    `<div class="queue-item">
+                        <span>Position ${index + 1}</span>
+                        <span>${car}</span>
+                    </div>`
+                ).join('');
+            }
+            
+            // Update info cards
+            document.getElementById('occupiedSpots').textContent = `${data.occupiedSpots}/${data.maxSpots}`;
+            document.getElementById('waitingCount').textContent = data.waitingCount;
+            document.getElementById('totalRevenue').textContent = `$${data.totalRevenue.toFixed(2)}`;
+        }
+        
+        // Park car via C++ backend
+        async function parkCar() {
+            const input = document.getElementById('licensePlate');
+            const plate = input.value.trim().toUpperCase();
+            
+            if (!plate) {
+                alert('Please enter a license plate!');
+                return;
+            }
+            
+            if (!isConnected) {
+                alert('Not connected to C++ server!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/park`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `licensePlate=${encodeURIComponent(plate)}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(data.message);
+                    updateDisplay(data.status);
+                    input.value = '';
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Error communicating with C++ server!');
+                checkConnection();
+            }
+        }
+        
+        // Exit car via C++ backend
+        async function exitCar() {
+            if (!isConnected) {
+                alert('Not connected to C++ server!');
+                return;
+            }
+            
+            const hours = parseFloat(prompt('Enter hours parked:', '1'));
+            
+            if (isNaN(hours) || hours <= 0) {
+                alert('Invalid hours!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/exit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `hours=${hours}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Show receipt
+                    document.getElementById('receiptPlate').textContent = data.exitedCar;
+                    document.getElementById('receiptHours').textContent = data.hours.toFixed(1);
+                    document.getElementById('receiptTotal').textContent = `$${data.bill.toFixed(2)}`;
+                    document.getElementById('receipt').classList.add('show');
+                    
+                    setTimeout(() => {
+                        document.getElementById('receipt').classList.remove('show');
+                    }, 5000);
+                    
+                    alert(data.message);
+                    updateDisplay(data.status);
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                alert('Error communicating with C++ server!');
+                checkConnection();
+            }
+        }
+        
+        // Initialize and check connection
+        checkConnection();
+        
+        // Periodically check connection
+        setInterval(checkConnection, 5000);
+        
+        // Allow Enter key to park car
+        document.getElementById('licensePlate').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                parkCar();
+            }
+        });
+    </script>
+</body>
+</html>
